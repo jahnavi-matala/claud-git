@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — GuardSignal AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="mb-4">
+    <span class="section-eyebrow">Admin Dashboard</span>
+    <h1 class="h2 mb-0">System overview</h1>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="glass-card stat-card">
+        <div class="stat-label mb-2">Total Users</div>
+        <div class="stat-value">{{ total_users }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card stat-card">
+        <div class="stat-label mb-2">Total Analyses</div>
+        <div class="stat-value">{{ total_analyses }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card stat-card risk-High">
+        <div class="stat-label mb-2">High Risk Cases</div>
+        <div class="stat-value" style="color: var(--risk-high);">{{ high_risk }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="glass-card">
+        <h3 class="h5 mb-3">Most Common Abuse Categories</h3>
+        <canvas id="categoryChart" height="240"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="glass-card">
+        <h3 class="h5 mb-3">Reports</h3>
+        {% if recent_reports %}
+        <div class="table-responsive">
+          <table class="table table-glass mb-0">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Category</th>
+                <th>Risk</th>
+                <th>Score</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recent_reports %}
+              <tr>
+                <td>{{ r['user_name'] }}</td>
+                <td>{{ r['prediction'] }}</td>
+                <td><span class="risk-badge {{ r['risk_level'] }}">{{ r['risk_level'] }}</span></td>
+                <td class="text-mono">{{ r['toxicity_score'] }}%</td>
+                <td class="text-mono small">{{ r['created_at'] }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_delete_report', analysis_id=r['id']) }}" onsubmit="return confirm('Delete this report?');">
+                    <button type="submit" class="btn-danger-glass"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">No reports yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const breakdown = {{ category_breakdown | tojson }};
+  const labels = breakdown.map(r => r.prediction);
+  const counts = breakdown.map(r => r.c);
+  const palette = ['#a855f7', '#3b82f6', '#22d3ee', '#f59e0b', '#fb7185', '#f43f5e', '#6d28d9', '#34d399', '#fbbf24', '#60a5fa'];
+
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'Count', data: counts, backgroundColor: palette, borderRadius: 6 }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#a3a8c3' }, grid: { display: false } },
+        y: { ticks: { color: '#a3a8c3' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Harassment Detection System{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- App styles -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="gradient-mesh"></div>
+  <div class="grain-overlay"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-glass">
+    <div class="container">
+      <a class="navbar-brand navbar-brand-custom" href="{{ url_for('index') }}">
+        <span class="brand-icon"><i class="fa-solid fa-shield-halved"></i></span>
+        <span>GuardSignal AI</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" style="border-color: var(--glass-border);">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('index') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('index') }}#features">Features</a></li>
+
+          {% if session.get('user_id') %}
+            {% if session.get('role') == 'admin' %}
+              <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+              <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('analyze') }}">Analyze</a></li>
+              <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('history') }}">History</a></li>
+            {% endif %}
+            <li class="nav-item ms-lg-2">
+              <a class="btn btn-outline-glass btn-sm" href="{{ url_for('logout') }}">
+                <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Logout
+              </a>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('login') }}">Login</a></li>
+            <li class="nav-item ms-lg-2">
+              <a class="btn btn-gradient btn-sm" href="{{ url_for('register') }}">Register</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'danger' else category }} d-flex align-items-center gap-2"
+               style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); border-radius: var(--radius-md);"
+               role="alert">
+            <i class="fa-solid {{ 'fa-circle-check' if category == 'success' else 'fa-triangle-exclamation' if category in ['warning','danger'] else 'fa-circle-info' }}"></i>
+            <div>{{ message }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer-custom">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-center text-md-start">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-shield-halved" style="color: var(--violet-light);"></i>
+        <span>GuardSignal AI &mdash; Final Year Project</span>
+      </div>
+      <div class="small">AI-Enabled Real-Time Detection of Harassment &amp; Abusive Behavior via Communication Analysis</div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

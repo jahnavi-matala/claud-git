@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Login — GuardSignal AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card glass-card fade-up">
+    <div class="text-center mb-4">
+      <div class="feature-icon mx-auto"><i class="fa-solid fa-shield-halved"></i></div>
+      <h2 class="h3 mt-3 mb-1">Welcome back</h2>
+      <p class="text-secondary small mb-0">Log in to continue analyzing communication.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      <div class="mb-3">
+        <label class="form-label-custom" for="email">Email address</label>
+        <input type="email" class="form-control form-control-glass" id="email" name="email" placeholder="you@example.com" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label-custom" for="password">Password</label>
+        <input type="password" class="form-control form-control-glass" id="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-gradient w-100 mb-3">
+        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Log In
+      </button>
+      <p class="text-center text-secondary small mb-0">
+        Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+      </p>
+    </form>
+
+    <div class="mt-4 pt-3 text-center" style="border-top: 1px solid var(--glass-border);">
+      <p class="text-mono small mb-0" style="color: var(--text-muted);">
+        Demo admin &mdash; admin@example.com / Admin@123
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Detection History — GuardSignal AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <span class="section-eyebrow">Detection History</span>
+      <h1 class="h2 mb-0">Your past analyses</h1>
+    </div>
+    <a href="{{ url_for('analyze') }}" class="btn btn-gradient"><i class="fa-solid fa-magnifying-glass me-2"></i>New Analysis</a>
+  </div>
+
+  <div class="glass-card mb-4">
+    <form method="GET" action="{{ url_for('history') }}" class="row g-2 align-items-center">
+      <div class="col-md-7">
+        <input type="text" name="search" value="{{ search }}" class="form-control form-control-glass" placeholder="Search messages...">
+      </div>
+      <div class="col-md-3">
+        <select name="risk" class="form-select form-control-glass">
+          <option value="" {{ 'selected' if not risk_filter }}>All risk levels</option>
+          <option value="Low" {{ 'selected' if risk_filter == 'Low' }}>Low</option>
+          <option value="Moderate" {{ 'selected' if risk_filter == 'Moderate' }}>Moderate</option>
+          <option value="High" {{ 'selected' if risk_filter == 'High' }}>High</option>
+          <option value="Critical" {{ 'selected' if risk_filter == 'Critical' }}>Critical</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-glass w-100"><i class="fa-solid fa-filter me-1"></i>Filter</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="glass-card">
+    {% if records %}
+      <div class="table-responsive">
+        <table class="table table-glass mb-0">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Message</th>
+              <th>Category</th>
+              <th>Risk</th>
+              <th>Score</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td class="text-mono small">{{ r['created_at'] }}</td>
+              <td style="max-width: 280px;" class="text-truncate">{{ r['message'] }}</td>
+              <td>{{ r['prediction'] }}</td>
+              <td><span class="risk-badge {{ r['risk_level'] }}">{{ r['risk_level'] }}</span></td>
+              <td class="text-mono">{{ r['toxicity_score'] }}%</td>
+              <td class="d-flex gap-2">
+                <a href="{{ url_for('result', analysis_id=r['id']) }}" class="btn-sm-glass"><i class="fa-solid fa-eye"></i></a>
+                <form method="POST" action="{{ url_for('delete_history', analysis_id=r['id']) }}" onsubmit="return confirm('Delete this record?');">
+                  <button type="submit" class="btn-danger-glass"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="fa-solid fa-folder-open fa-2x mb-3" style="color: var(--text-muted);"></i>
+        <p class="text-secondary mb-0">No matching records found.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

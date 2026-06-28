@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}GuardSignal AI — Harassment Detection{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="hero-eyebrow"><span class="dot"></span> Real-time NLP Analysis Engine</span>
+        <h1 class="hero-title">
+          AI-Enabled <span class="text-gradient">Harassment Detection</span> System
+        </h1>
+        <p class="hero-subtitle">
+          Detect abusive communication instantly using artificial intelligence to promote safer digital spaces. Paste a message or upload a file and get an instant risk assessment.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('analyze') }}" class="btn btn-gradient">
+              <i class="fa-solid fa-bolt me-2"></i>Analyze Now
+            </a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-gradient">
+              <i class="fa-solid fa-bolt me-2"></i>Analyze Now
+            </a>
+          {% endif %}
+          <a href="#features" class="btn btn-outline-glass">
+            <i class="fa-solid fa-circle-info me-2"></i>Learn More
+          </a>
+        </div>
+
+        <div class="row mt-5 g-4">
+          <div class="col-4">
+            <div class="stat-value text-gradient">10</div>
+            <div class="stat-label">Abuse Categories</div>
+          </div>
+          <div class="col-4">
+            <div class="stat-value text-gradient">&lt;1s</div>
+            <div class="stat-label">Analysis Time</div>
+          </div>
+          <div class="col-4">
+            <div class="stat-value text-gradient">4</div>
+            <div class="stat-label">Risk Levels</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <!-- Signature element: live scan panel over sample messages -->
+        <div class="scan-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-mono small" style="color: var(--text-muted);">live_scan.feed</span>
+            <span class="text-mono small" style="color: var(--cyan);"><i class="fa-solid fa-circle-dot me-1"></i>scanning</span>
+          </div>
+
+          <div class="chat-bubble safe">
+            <span class="tag">Safe</span>
+            "Hey, are we still meeting for lunch tomorrow?"
+          </div>
+          <div class="chat-bubble flagged">
+            <span class="tag">Threat</span>
+            "You'll regret this, I know where you live..."
+          </div>
+          <div class="chat-bubble safe">
+            <span class="tag">Safe</span>
+            "Great job on the presentation today!"
+          </div>
+          <div class="chat-bubble flagged">
+            <span class="tag">Harassment</span>
+            "Stop ignoring me, I'll keep messaging you..."
+          </div>
+
+          <div class="d-flex justify-content-between text-mono small mt-3" style="color: var(--text-muted);">
+            <span>model: tfidf + logistic_regression</span>
+            <span>latency: 42ms</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Why GuardSignal</span>
+      <h2 class="h1">Built to catch what matters</h2>
+      <p class="text-secondary mx-auto" style="max-width: 560px;">Four core capabilities work together to flag abusive communication before it escalates.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card feature-card lift h-100">
+          <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+          <h3 class="h5">Real-Time Detection</h3>
+          <p class="text-secondary small mb-0">Messages are scored the moment they're submitted, with no waiting and no manual review queue.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card feature-card lift h-100">
+          <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+          <h3 class="h5">AI Insights</h3>
+          <p class="text-secondary small mb-0">Every result comes with a plain-language explanation of why a message was flagged.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card feature-card lift h-100">
+          <div class="feature-icon"><i class="fa-solid fa-lock"></i></div>
+          <h3 class="h5">Secure Analysis</h3>
+          <p class="text-secondary small mb-0">Passwords are hashed, sessions are protected, and uploads are validated before processing.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card feature-card lift h-100">
+          <div class="feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <h3 class="h5">History Tracking</h3>
+          <p class="text-secondary small mb-0">Every analysis is saved so you can search, filter, and revisit past results anytime.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5">
+  <div class="container py-4">
+    <div class="glass-card text-center p-5" style="background: linear-gradient(135deg, rgba(109,40,217,0.15), rgba(59,130,246,0.1));">
+      <h2 class="h1 mb-3">Ready to analyze your first message?</h2>
+      <p class="text-secondary mb-4 mx-auto" style="max-width: 480px;">Create a free account and get an instant AI-powered risk assessment on any text.</p>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('analyze') }}" class="btn btn-gradient">Analyze Now <i class="fa-solid fa-arrow-right ms-2"></i></a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-gradient">Get Started Free <i class="fa-solid fa-arrow-right ms-2"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

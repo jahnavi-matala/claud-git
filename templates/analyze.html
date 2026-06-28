@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Analyze Communication — GuardSignal AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="text-center mb-4">
+        <span class="section-eyebrow">Communication Analysis</span>
+        <h1 class="h2">Analyze a message</h1>
+        <p class="text-secondary">Paste text directly, or upload a .txt, .pdf, or .docx file to extract and analyze its content.</p>
+      </div>
+
+      <div class="glass-card">
+        <form method="POST" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="analyzeForm">
+
+          <ul class="nav nav-pills mb-3 gap-2" id="inputTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="btn btn-sm-glass active" id="paste-tab-btn" data-bs-toggle="pill" data-bs-target="#pasteTab" type="button">
+                <i class="fa-solid fa-keyboard me-1"></i> Paste Text
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="btn btn-sm-glass" id="upload-tab-btn" data-bs-toggle="pill" data-bs-target="#uploadTab" type="button">
+                <i class="fa-solid fa-file-arrow-up me-1"></i> Upload File
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="pasteTab">
+              <label class="form-label-custom" for="message">Message content</label>
+              <textarea class="form-control form-control-glass" id="message" name="message" rows="8" placeholder="Paste the message or conversation you want to analyze..."></textarea>
+            </div>
+            <div class="tab-pane fade" id="uploadTab">
+              <label class="form-label-custom">Upload a file</label>
+              <div class="upload-zone" id="uploadZone">
+                <i class="fa-solid fa-cloud-arrow-up fa-2x mb-2" style="color: var(--violet-light);"></i>
+                <p class="mb-1">Drag & drop or click to browse</p>
+                <p class="text-mono small mb-0" style="color: var(--text-muted);">.txt &middot; .pdf &middot; .docx (max 5MB)</p>
+                <input type="file" name="file" id="fileInput" accept=".txt,.pdf,.docx" class="d-none">
+              </div>
+              <p class="small mt-2 mb-0" id="fileName" style="color: var(--cyan);"></p>
+            </div>
+          </div>
+
+          <div class="analysis-progress mt-4 d-none" id="progressWrap">
+            <div class="analysis-progress-bar" id="progressBar"></div>
+          </div>
+
+          <button type="submit" class="btn btn-gradient w-100 mt-4" id="analyzeBtn">
+            <i class="fa-solid fa-bolt me-2"></i>Analyze Communication
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-mono small mt-3" style="color: var(--text-muted);">
+        Detects: Bullying &middot; Harassment &middot; Cyberbullying &middot; Threats &middot; Hate Speech &middot; Profanity &middot; Sexual Harassment &middot; Discrimination &middot; Insults
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileName = document.getElementById('fileName');
+  const form = document.getElementById('analyzeForm');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      fileName.textContent = e.dataTransfer.files[0].name;
+    }
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) fileName.textContent = fileInput.files[0].name;
+  });
+
+  form.addEventListener('submit', () => {
+    progressWrap.classList.remove('d-none');
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Analyzing...';
+    let width = 0;
+    const interval = setInterval(() => {
+      width = Math.min(width + Math.random() * 18, 92);
+      progressBar.style.width = width + '%';
+    }, 150);
+    // The interval is left running intentionally; the browser navigates
+    // away on form submit response, so no cleanup is needed here.
+  });
+</script>
+{% endblock %}

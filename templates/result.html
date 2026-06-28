@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result — GuardSignal AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <span class="section-eyebrow">Analysis Result</span>
+      <h1 class="h2 mb-0">Result #{{ record['id'] }}</h1>
+      <p class="text-mono small mb-0" style="color: var(--text-muted);">{{ record['created_at'] }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('history') }}" class="btn btn-outline-glass btn-sm"><i class="fa-solid fa-clock-rotate-left me-2"></i>History</a>
+      <button class="btn btn-gradient btn-sm" onclick="window.print()"><i class="fa-solid fa-file-arrow-down me-2"></i>Download PDF</button>
+    </div>
+  </div>
+
+  <!-- Top cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="glass-card stat-card risk-{{ record['risk_level'] }} h-100">
+        <div class="stat-label mb-2">Risk Level</div>
+        <span class="risk-badge {{ record['risk_level'] }}">{{ record['risk_level'] }}</span>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="glass-card stat-card h-100">
+        <div class="stat-label mb-2">Toxicity Score</div>
+        <div class="stat-value">{{ record['toxicity_score'] }}%</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="glass-card stat-card h-100">
+        <div class="stat-label mb-2">Confidence</div>
+        <div class="stat-value">{{ record['confidence'] }}%</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="glass-card stat-card h-100">
+        <div class="stat-label mb-2">Category</div>
+        <div class="h5 mb-0">{{ record['prediction'] }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left column: message, highlights, insight -->
+    <div class="col-lg-7">
+      <div class="glass-card mb-4">
+        <h3 class="h5 mb-3"><i class="fa-solid fa-message me-2" style="color: var(--violet-light);"></i>Analyzed Message</h3>
+        <p class="text-secondary" style="white-space: pre-wrap;">{{ record['message'] }}</p>
+      </div>
+
+      {% if result_data.highlighted_words %}
+      <div class="glass-card mb-4">
+        <h3 class="h5 mb-3"><i class="fa-solid fa-highlighter me-2" style="color: var(--rose);"></i>Highlighted Offensive Words</h3>
+        <div>
+          {% for word in result_data.highlighted_words %}
+            <span class="word-pill">{{ word }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="glass-card mb-4">
+        <h3 class="h5 mb-3"><i class="fa-solid fa-brain me-2" style="color: var(--cyan);"></i>AI Insight</h3>
+        <p class="text-secondary mb-0">{{ result_data.insight_summary }}</p>
+      </div>
+
+      <div class="glass-card">
+        <h3 class="h5 mb-3"><i class="fa-solid fa-list-check me-2" style="color: var(--amber);"></i>Recommendation</h3>
+        <p class="text-secondary mb-0">{{ record['recommendation'] }}</p>
+      </div>
+    </div>
+
+    <!-- Right column: charts -->
+    <div class="col-lg-5">
+      <div class="glass-card mb-4">
+        <h3 class="h5 mb-3">Category Scores</h3>
+        <canvas id="categoryBarChart" height="220"></canvas>
+      </div>
+      <div class="glass-card mb-4">
+        <h3 class="h5 mb-3">Detected Abuse Profile</h3>
+        <canvas id="radarChart" height="220"></canvas>
+      </div>
+      <div class="glass-card">
+        <h3 class="h5 mb-3">Safe vs Toxic</h3>
+        <canvas id="pieChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const categoryScores = {{ result_data.category_scores | tojson }};
+  const labels = Object.keys(categoryScores);
+  const values = Object.values(categoryScores);
+
+  const palette = ['#a855f7', '#3b82f6', '#22d3ee', '#f59e0b', '#fb7185', '#f43f5e', '#6d28d9', '#34d399', '#fbbf24', '#60a5fa'];
+
+  new Chart(document.getElementById('categoryBarChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Score (%)',
+        data: values,
+        backgroundColor: palette,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#a3a8c3' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#a3a8c3' }, grid: { display: false } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Detected profile',
+        data: values,
+        backgroundColor: 'rgba(168, 85, 247, 0.2)',
+        borderColor: '#a855f7',
+        pointBackgroundColor: '#22d3ee'
+      }]
+    },
+    options: {
+      plugins: { legend: { labels: { color: '#a3a8c3' } } },
+      scales: {
+        r: {
+          angleLines: { color: 'rgba(255,255,255,0.08)' },
+          grid: { color: 'rgba(255,255,255,0.08)' },
+          pointLabels: { color: '#a3a8c3', font: { size: 9 } },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+
+  const safeScore = categoryScores['Safe'] || 0;
+  const toxicScore = 100 - safeScore;
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: {
+      labels: ['Safe', 'Toxic'],
+      datasets: [{
+        data: [safeScore, toxicScore],
+        backgroundColor: ['#22d3ee', '#f43f5e'],
+        borderColor: '#0b0e1e',
+        borderWidth: 2
+      }]
+    },
+    options: { plugins: { legend: { labels: { color: '#a3a8c3' } } } }
+  });
+</script>
+{% endblock %}
